@@ -93,6 +93,7 @@ public class IssueService {
 
 
 
+
     // 이슈 생성 로직
     public Issue createIssue(IssueRequest.Create request) {
         // 보고자 ID -> 실제 회원이 있는가?

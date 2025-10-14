@@ -10,6 +10,7 @@ import com.puzzlix.solid_task.domain.user.User;
 import com.puzzlix.solid_task.domain.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +18,7 @@ import java.util.ArrayList;
 
 @Component // Ioc 대상
 @RequiredArgsConstructor
-// @Profile("local")    // 이러면 application-local 에서만 돌아간다
+@Profile("local")    // 이러면 application-local 에서만 돌아간다
 // @Order(1)    // 순서대로 처리
 public class DataLoader implements CommandLineRunner {
     private final UserRepository userRepository;
