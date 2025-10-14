@@ -10,12 +10,29 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
 @RestController
-@RequestMapping("/api/issues")
 @RequiredArgsConstructor
+@RequestMapping("/api/issues")
 public class IssueController {
 
     private final IssueService issueService;
+
+    /**
+     * 이슈 수정 API
+     * PUT /api/issues/{id}
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<CommonResponseDto<IssueResponse.FindById>> updateIssue(
+            @PathVariable(name = "id") Long id,
+            @RequestBody IssueRequest.Update request) {
+
+        Issue issue =  issueService.updateIssue(id, request);
+        IssueResponse.FindById findByIdDto = new IssueResponse.FindById(issue);
+        return ResponseEntity
+                .ok(CommonResponseDto.success(findByIdDto,
+                        "이슈가 성공작으로 변경 되었습니다"));
+    }
 
     /**
      * 이슈 생성 API
@@ -23,10 +40,12 @@ public class IssueController {
      */
     @PostMapping
     public ResponseEntity<CommonResponseDto<Issue>> createIssue(@RequestBody IssueRequest.Create request) {
-        Issue createdIssue = issueService.createIssue(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(CommonResponseDto.success(createdIssue));
-    }
 
+        Issue createdIssue = issueService.createIssue(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(CommonResponseDto.success(createdIssue));
+    }
 
     /**
      * 이슈 목록 조회 API
@@ -36,10 +55,8 @@ public class IssueController {
     public ResponseEntity<CommonResponseDto<List<IssueResponse.FindAll>>> getIssues() {
         // 서비스에서 조회 요청
         List<Issue> issues = issueService.findIssues();
-
         // 조회된 도메인 이슈 리스트를 DTO로 변환
-        List<IssueResponse.FindAll> responseDto = IssueResponse.FindAll.from(issues);
-        return ResponseEntity.ok(CommonResponseDto.success(responseDto));
+        List<IssueResponse.FindAll> responseDtos = IssueResponse.FindAll.from(issues);
+        return ResponseEntity.ok(CommonResponseDto.success(responseDtos));
     }
-
 }
