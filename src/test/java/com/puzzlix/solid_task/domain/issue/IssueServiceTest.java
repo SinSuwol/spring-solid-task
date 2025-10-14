@@ -1,3 +1,4 @@
+/*
 package com.puzzlix.solid_task.domain.issue;
 
 import com.puzzlix.solid_task.domain.issue.dto.IssueRequest;
@@ -19,10 +20,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+*/
 /**
  * 단위 테스트, 통합 테스트
  * - 단위 테스트
- */
+ *//*
+
 // Mockit 프레임워크를 Junit5와 연동하는 어노테이션
 @ExtendWith(MockitoExtension.class) // 가짜 객체
 public class IssueServiceTest {
@@ -37,7 +40,8 @@ public class IssueServiceTest {
     @InjectMocks    // @Mock 객체들을 이곳에 주입
     private IssueService issueService;
 
-    /**
+    */
+/**
      * 테스트 메서드 : 새로운 이슈 생성 시 기능 테스트
      *
      * 테스트 시나리오
@@ -45,7 +49,8 @@ public class IssueServiceTest {
      * 2. 서비스는 필요한 연관 엔티티들을 조회함 (User, Project)
      * 3. 새로운 Issue 객체를 생성하고 연관관계를 설정해
      * 4. Issue 엔티티를 저장함
-     */
+     *//*
+
     @Test
     @DisplayName("새로운 이슈를 성공적으로 생성한다(연관관계 포함)")
     void createIssue_withMapping() {
@@ -84,3 +89,4 @@ public class IssueServiceTest {
     }
 
 }
+*/

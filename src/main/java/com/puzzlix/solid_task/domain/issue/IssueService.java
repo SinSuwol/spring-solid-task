@@ -3,12 +3,14 @@ package com.puzzlix.solid_task.domain.issue;
 import com.puzzlix.solid_task.domain.issue.dto.IssueRequest;
 import com.puzzlix.solid_task.domain.project.Project;
 import com.puzzlix.solid_task.domain.project.ProjectRepository;
+import com.puzzlix.solid_task.domain.user.Role;
 import com.puzzlix.solid_task.domain.user.User;
 import com.puzzlix.solid_task.domain.user.UserRepository;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -22,14 +24,37 @@ public class IssueService {
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
 
+    public Issue updateIssueStatus(Long issueId, IssueStatus status,String requestUserEmail,Role userRole){
+        Issue issue = issueRepository.findById(issueId).orElseThrow(() -> new NoSuchElementException("해당 ID의 이슈를 찾을 수 없습니다."));
+        //관리자가 아니거나 담당자가 아니면 상태를 변경 못함.
+        if(userRole != Role.ADMIN && issue.getAssignee().getEmail().equals(requestUserEmail)){
+            throw new SecurityException("이슈 살태를 변경할 권한이 없습니다.");
+        }
+
+        issue.setIssueStatus(status);
+        return issue;
+    }
     //수정 기능 중에 Update <--/ 이슈 id
     // 1. 이슈 존재 여부 확인 -- SELECT
     // 2.
     // 3.
     // 4. JPA 사용 (수정 전략) ---> dirty checking
-    public Issue updateIssue(Long issueId, IssueRequest.Update request ){
+    public Issue updateIssue(Long issueId, IssueRequest.Update request,String requestUserEmail ){
+        User requestUser = userRepository.findByEmail(requestUserEmail)
+                .orElseThrow(()->new NoSuchElementException("요청한 사용자를 찰을 수 없습니다."));
         Issue issue = issueRepository.findById(issueId).
-                orElseThrow(()->new NoSuchElementException("해당 아이디에 이슈를 찾을수 없습니다."));
+                orElseThrow(()->new NoSuchElementException("해당 아이디에 이슈를 찾을 수 없습니다."));
+
+        //인가 처리 -> 관리자라면 수정 가능하게 변경
+        // 인가 처리 -> 관리자라면 수정 가능하게 변경
+        boolean isAdmin = requestUser.getRole() == Role.ADMIN;
+        boolean isReporter = requestUser.getId().equals(issue.getReporter().getId());
+
+        // 관리자도 아니고, 작성자도 아니면 예외 발생
+        if(!isAdmin && !isReporter) {
+            throw new SecurityException("이슈를 수정할 권한이 없습니다.");
+        }
+
 
         //넘어온 값이 담당자 할당 여부에 따로 분기 처기 되어야함
         if(request.getAssigneeId() != null){
@@ -48,10 +73,21 @@ public class IssueService {
         return  issue;
     }
 
-    public void deleteIssue(Long issueId){
-        if(!issueRepository.existsById(issueId)){
-            throw new NoSuchElementException("해당 ID의 이슈를 찾을 수 없습니다.");
+    //인가처리해주세요 -ADMIN 만가능
+    //지금 접근한 유저 정보가 필요하다.
+    public void deleteIssue(Long issueId, String requestUserEmail, Role userRole){
+        //if(!issueRepository.existsById(issueId)){
+        //    throw new NoSuchElementException("해당 ID의 이슈를 찾을 수 없습니다.");
+        //}
+        Issue issue = issueRepository.findById(issueId).orElseThrow(()-> new NoSuchElementException("해당 ID의 이슈를 찾을 수 없습니다."));
+
+        if(userRole != Role.ADMIN && !issue.getReporter().getEmail().equals(requestUserEmail)){
+            throw new SecurityException("삭제 할 권한이 없습니다.");
         }
+
+        //1. 이메일로 사용자 조회
+        //2. 사용자의 ROLL을 확인해서 AMMIN인 경우 삭제가능
+        //3. 추가 로직- 보고자도 삭제할수 있는기능 추가 (실수로 등록시)
         issueRepository.deleteById(issueId);
     }
 

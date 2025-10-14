@@ -1,5 +1,7 @@
 package com.puzzlix.solid_task._global.config.jwt;
 
+import com.puzzlix.solid_task.domain.user.Role;
+import com.puzzlix.solid_task.domain.user.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -30,13 +32,13 @@ public class JwtTokenProvider {
     }
 
     //
-    public String createToken(String email) {
+    public String createToken(User user) {
         Date now = new Date();
-        Date validity = new Date(now.getTime() + validityInMilliseconds);   // 현재 시간 + 1시간 = 만료시간
+        Date validity = new Date(now.getTime() + validityInMilliseconds);
 
-        // 속성 조사해보기
         return Jwts.builder()
-                .subject(email) // 주제(subject) 필드 생성 - 누구의 토큰인지 나타내는 값
+                .subject(user.getEmail())
+                .claim("role", user.getRole().name())
                 .issuedAt(now)
                 .expiration(validity)
                 .signWith(key)
@@ -77,6 +79,14 @@ public class JwtTokenProvider {
         return parseClaims(token).getSubject();
     }
 
+
+    public Role getRole(String token){
+        String roleStr = parseClaims(token).get("role",String.class);
+
+        return Role.valueOf(roleStr);
+    }
+
+
     /**
      * 클레임 정보를 추출하는 기능
      */
@@ -92,8 +102,4 @@ public class JwtTokenProvider {
             return e.getClaims();
         }
     }
-
-
-
-
 }
