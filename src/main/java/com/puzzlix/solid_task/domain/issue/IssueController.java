@@ -21,7 +21,8 @@ public class IssueController {
 
     /*
     *   특정 이슈 상태 변경 API (담당자가 진행 상태 변경 관리자도 진행 상태 변경)
-    *   주소 설계 - http://localhost:8080/apu/issues/{id}/status
+    *   주소 설계 - http://localhost:8080/api/issues/{id}/status?=DONE
+    *   HTTP 메세지
     * */
 
     @PatchMapping("/{id}/status")
@@ -32,8 +33,10 @@ public class IssueController {
             @RequestAttribute("userRole") Role userRole
     ){
         Issue issue = issueService.updateIssueStatus(issueId, newStatus, userEmail, userRole);
+        //서비스 호출
+        IssueResponse.FindById responseDto = new IssueResponse.FindById(issue);
 
-        return ResponseEntity.ok(CommonResponseDto.success(issue,"이슈상태가 성공적으로 변경되었습니다."));
+        return ResponseEntity.ok(CommonResponseDto.success(responseDto,"이슈상태가 성공적으로 변경되었습니다."));
     }
 
 

@@ -25,7 +25,7 @@ public class UserController {
 
     // 자원 요청 -> GET
     // 자원 생성 --> POST
-    // 자우너 수정 --> PUT, Patch
+    // 자원 수정 --> PUT, Patch
     // 자원 삭제 --> DELETE
     // 보안상 중요해서 GET이 아니라 POST를 사용한다
     @PostMapping("/login/{type}")
